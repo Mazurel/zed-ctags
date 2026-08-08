@@ -69,6 +69,55 @@ You can also enable `ctags-lsp` for any other ctags-supported language by adding
   },
 ```
 
+### Language Server Options
+
+`ctags-lsp` accepts a few command line options, which can be set through the
+`lsp.ctags-lsp.settings` object:
+
+```json
+{
+  "lsp": {
+    "ctags-lsp": {
+      "settings": {
+        "tagfile": "path/to/tags",
+        "languages": "C,C++",
+        "ctags_bin": "/opt/homebrew/bin/ctags",
+        "jobs": 8
+      }
+    }
+  }
+}
+```
+
+| Key | Flag | Description |
+| --- | --- | --- |
+| `tagfile` | `--tagfile` | Use an existing tag file instead of scanning the worktree. Relative paths are resolved against the worktree root. |
+| `languages` | `--languages` | Language filter passed through to ctags, e.g. `C,C++`. |
+| `ctags_bin` | `--ctags-bin` | Path to a custom ctags binary. |
+| `jobs` | `--jobs` | Number of parallel ctags workers. |
+
+`tagfile` is useful when the symbols you need live outside the worktree — a
+cross-compiler's headers, for example — since the built-in scan only covers
+files below the worktree root. Note that the tag file is not regenerated
+automatically, so it has to be refreshed when sources change.
+
+For full control, `binary.arguments` bypasses the mapping above and is passed to
+the server verbatim; `binary.path` runs your own `ctags-lsp` instead of the
+downloaded one:
+
+```json
+{
+  "lsp": {
+    "ctags-lsp": {
+      "binary": {
+        "path": "/opt/homebrew/bin/ctags-lsp",
+        "arguments": ["--tagfile=tags"]
+      }
+    }
+  }
+}
+```
+
 ### Supported Languages
 
 Ctags supports many programming languages including but not limited to:
