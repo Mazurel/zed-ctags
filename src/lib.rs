@@ -12,31 +12,43 @@ impl zed::Extension for CtagsExtension {
     fn language_server_command(
         &mut self,
         language_server_id: &zed_extension_api::LanguageServerId,
-        _worktree: &zed_extension_api::Worktree,
+        worktree: &zed_extension_api::Worktree,
     ) -> zed_extension_api::Result<zed_extension_api::Command> {
-        zed::set_language_server_installation_status(
-            language_server_id,
-            &zed::LanguageServerInstallationStatus::Downloading,
-        );
+        let launch_config = ctags_lsp::get_launch_config(worktree);
 
-        ctags_lsp::download_ctags_lsp_binary().map_err(|msg| {
-            let err_msg = format!("Error downloading clang lsp: {}", msg);
+        if let Some(command) = launch_config.binary_path {
+            return Ok(zed::Command {
+                command,
+                args: launch_config.arguments,
+                env: launch_config.env,
+            });
+        }
+
+        if !ctags_lsp::binary_exists() {
             zed::set_language_server_installation_status(
                 language_server_id,
-                &zed::LanguageServerInstallationStatus::Failed(err_msg.clone()),
+                &zed::LanguageServerInstallationStatus::Downloading,
             );
-            err_msg
-        })?;
 
-        zed::set_language_server_installation_status(
-            language_server_id,
-            &zed::LanguageServerInstallationStatus::None,
-        );
+            if let Err(msg) = ctags_lsp::download_ctags_lsp_binary() {
+                let err_msg = format!("Error downloading ctags lsp: {}", msg);
+                zed::set_language_server_installation_status(
+                    language_server_id,
+                    &zed::LanguageServerInstallationStatus::Failed(err_msg.clone()),
+                );
+                return Err(err_msg);
+            }
+
+            zed::set_language_server_installation_status(
+                language_server_id,
+                &zed::LanguageServerInstallationStatus::None,
+            );
+        }
 
         Ok(zed::Command {
             command: ctags_lsp::get_ctags_lsp_binary_path(),
-            args: vec![],
-            env: vec![],
+            args: launch_config.arguments,
+            env: launch_config.env,
         })
     }
 }

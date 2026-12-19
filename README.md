@@ -69,6 +69,30 @@ You can also enable `ctags-lsp` for any other ctags-supported language by adding
   },
 ```
 
+### Workspace Filter Configuration
+
+You can customize which files are scanned and indexed via `lsp.ctags-lsp` in your global or project `.zed/settings.json`:
+
+```json
+{
+  "lsp": {
+    "ctags-lsp": {
+      "settings": {
+        "respect_gitignore": true,
+        "ignored_dirs": [".venv", "build", "third_party"],
+        "exclude_patterns": ["**/*.generated.c", "generated/**"]
+      }
+    }
+  }
+}
+```
+
+- `respect_gitignore` (default `true`): respect `.gitignore` rules in Git repositories.
+- `ignored_dirs`: additional directory names to exclude anywhere in the workspace.
+- `exclude_patterns`: workspace-relative glob patterns to exclude (`*`, `?`, `[]`, `**` supported).
+
+These settings are converted by the extension into `ctags-lsp` CLI options; advanced users can also pass raw arguments or a custom binary via `lsp.ctags-lsp.binary.arguments`, `lsp.ctags-lsp.binary.env`, and `lsp.ctags-lsp.binary.path`. The same filter fields are also accepted under `lsp.ctags-lsp.initialization_options`.
+
 ### Supported Languages
 
 Ctags supports many programming languages including but not limited to:
